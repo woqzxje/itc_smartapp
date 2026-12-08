@@ -37,3 +37,4 @@ Tài liệu ghi nhận quy trình đọc lỗi, định vị, xác định nguy�
 - **Triệu chứng**: Truy cập `/notices/999/` gây lỗi `500 Internal Server Error` với ngoại lệ `Notice.DoesNotExist: Notice matching query does not exist.`.
 - **Nguyên nhân**: Dùng `Notice.objects.get(pk=pk)` trực tiếp trong view mà không bắt ngoại lệ.
 - **Cách sửa**: Thay bằng `get_object_or_404(Notice, pk=pk, is_published=True)` để trả về HTTP `404 Not Found` chuẩn xác khi bản ghi không tồn tại hoặc đang ẩn.
+

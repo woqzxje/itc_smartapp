@@ -73,3 +73,4 @@ itc_smartapp/
 - Danh sách thông báo: `http://127.0.0.1:8000/notices/`
 - Chi tiết thông báo: `http://127.0.0.1:8000/notices/<id>/`
 - Trang quản trị: `http://127.0.0.1:8000/admin/`
+
