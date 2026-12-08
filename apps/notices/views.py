@@ -1,9 +1,13 @@
+import logging
 from django.shortcuts import get_object_or_404, render
 from .models import Notice
+
+logger = logging.getLogger(__name__)
 
 
 def notice_list(request):
     notices = Notice.objects.filter(is_published=True)
+    logger.info("Đang tải %s thông báo công khai", notices.count())
     return render(request, "notices/notice_list.html", {"notices": notices})
 
 
