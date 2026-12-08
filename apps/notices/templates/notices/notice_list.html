@@ -1,24 +1,30 @@
-<!DOCTYPE html>
-<html lang="vi">
-<head>
-    <meta charset="UTF-8">
-    <title>Danh sách thông báo - ITC SmartApp</title>
-</head>
-<body>
-    <nav>
-        <a href="{% url 'core:home' %}">Trang chủ</a> |
-        <a href="{% url 'notices:list' %}">Thông báo</a>
-    </nav>
-    <h1>Danh sách thông báo</h1>
+{% extends "base.html" %}
+
+{% block title %}Danh sách thông báo - ITC SmartApp{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h1 class="h3 mb-0">Danh sách thông báo</h1>
+    <span class="badge bg-secondary">{{ notices|length }} thông báo</span>
+</div>
+
+<div class="vstack gap-3">
     {% for n in notices %}
-        <article>
-            <h3><a href="{% url 'notices:detail' n.pk %}">{{ n.title }}</a></h3>
-            <p><small>{{ n.created_at|date:"d/m/Y H:i" }}</small></p>
-            <p>{{ n.content|truncatewords:25 }}</p>
+        <article class="card shadow-sm border-0 notice-card">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-start gap-2 mb-1">
+                    <h2 class="h5 mb-0">
+                        <a href="{% url 'notices:detail' n.pk %}" class="text-decoration-none">
+                            {{ n.title }}
+                        </a>
+                    </h2>
+                    <span class="text-muted small text-nowrap">{{ n.created_at|date:"d/m/Y" }}</span>
+                </div>
+                <p class="text-muted mb-0 mt-2">{{ n.content|truncatewords:25 }}</p>
+            </div>
         </article>
-        <hr>
     {% empty %}
-        <p>Chưa có thông báo nào.</p>
+        <div class="alert alert-info mb-0">Chưa có thông báo nào.</div>
     {% endfor %}
-</body>
-</html>
+</div>
+{% endblock %}
