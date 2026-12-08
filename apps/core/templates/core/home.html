@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <title>Trang chủ - ITC SmartApp</title>
+</head>
+<body>
+    <nav>
+        <a href="{% url 'core:home' %}">Trang chủ</a> |
+        <a href="{% url 'notices:list' %}">Thông báo</a> |
+        <a href="/admin/">Quản trị</a>
+    </nav>
+    <h1>Chào mừng đến với ITC SmartApp</h1>
+    <p>Cổng thông tin khoa Công nghệ Thông tin.</p>
+
+    <h2>Thông báo mới nhất</h2>
+    <ul>
+        {% for n in latest_notices %}
+            <li>
+                <a href="{% url 'notices:detail' n.pk %}">{{ n.title }}</a>
+                ({{ n.created_at|date:"d/m/Y" }})
+            </li>
+        {% empty %}
+            <li>Chưa có thông báo nào.</li>
+        {% endfor %}
+    </ul>
+</body>
+</html>
