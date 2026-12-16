@@ -1,0 +1,9 @@
+.stat-card {
+    border-left: 4px solid #0d6efd;
+    border-radius: 0.5rem;
+}
+
+.stat-value {
+    font-size: 1.75rem;
+    font-weight: 700;
+}
