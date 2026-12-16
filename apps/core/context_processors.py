@@ -6,3 +6,4 @@ def site_info(request):
         "SITE_NAME": "ITC SmartApp",
         "SUPPORT_EMAIL": settings.SUPPORT_EMAIL,
     }
+

@@ -5,3 +5,4 @@ class PageTitleMixin:
         ctx = super().get_context_data(**kwargs)
         ctx["page_title"] = self.page_title
         return ctx
+
