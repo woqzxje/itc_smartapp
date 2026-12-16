@@ -1,30 +1,35 @@
 {% extends "base.html" %}
 
-{% block title %}Danh sách thông báo - ITC SmartApp{% endblock %}
+{% block title %}{{ page_title|default:"Danh sách thông báo" }} - {{ SITE_NAME }}{% endblock %}
 
 {% block content %}
 <div class="d-flex justify-content-between align-items-center mb-4">
-    <h1 class="h3 mb-0">Danh sách thông báo</h1>
+    <h1 class="h3 mb-0">{{ page_title|default:"Danh sách thông báo" }}</h1>
     <span class="badge bg-secondary">{{ notices|length }} thông báo</span>
 </div>
 
-<div class="vstack gap-3">
+<div class="row g-4">
     {% for n in notices %}
-        <article class="card shadow-sm border-0 notice-card">
-            <div class="card-body">
-                <div class="d-flex justify-content-between align-items-start gap-2 mb-1">
-                    <h2 class="h5 mb-0">
-                        <a href="{% url 'notices:detail' n.pk %}" class="text-decoration-none">
+        <div class="col-12 col-md-6 col-lg-4">
+            <article class="card h-100 shadow-sm border-0 notice-card">
+                {% if n.cover_image %}
+                    <img src="{{ n.cover_image.url }}" class="card-img-top" alt="{{ n.title }}" style="height: 180px; object-fit: cover;">
+                {% endif %}
+                <div class="card-body d-flex flex-column">
+                    <span class="badge bg-primary-subtle text-primary align-self-start mb-2">{{ n.created_at|date:"d/m/Y" }}</span>
+                    <h2 class="h5 card-title">
+                        <a href="{% url 'notices:detail' n.pk %}" class="text-decoration-none text-dark stretched-link">
                             {{ n.title }}
                         </a>
                     </h2>
-                    <span class="text-muted small text-nowrap">{{ n.created_at|date:"d/m/Y" }}</span>
+                    <p class="card-text text-muted small mt-auto mb-0">{{ n.content|truncatewords:20 }}</p>
                 </div>
-                <p class="text-muted mb-0 mt-2">{{ n.content|truncatewords:25 }}</p>
-            </div>
-        </article>
+            </article>
+        </div>
     {% empty %}
-        <div class="alert alert-info mb-0">Chưa có thông báo nào.</div>
+        <div class="col-12">
+            <div class="alert alert-info mb-0">Chưa có thông báo nào.</div>
+        </div>
     {% endfor %}
 </div>
 {% endblock %}

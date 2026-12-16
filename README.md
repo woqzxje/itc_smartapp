@@ -1,33 +1,43 @@
 # ITC SmartApp
 
-Cổng thông tin Khoa Công nghệ Thông tin — Dự án thực hành xuyên suốt môn **MĐ501912 · Django Nâng Cao**.
+Cổng thông tin Khoa Công nghệ Thông tin — Dự án thực hành môn **MĐ501912 · Django Nâng Cao** (Bài 1 & Bài 2).
 
 ## Cấu trúc dự án
 
 ```text
 itc_smartapp/
 ├─ config/
-│  ├─ settings/          # Tách cấu hình theo môi trường: base.py, dev.py, prod.py
-│  ├─ urls.py            # URLconf gốc (admin, core, notices, __debug__)
+│  ├─ settings/          # base.py, dev.py, test.py, prod.py
+│  ├─ urls.py            # URLconf gốc (admin, core, accounts, notices, dashboard)
 │  ├─ wsgi.py
 │  └─ asgi.py
 ├─ apps/
-│  ├─ core/              # Trang chủ và các trang chung
-│  └─ notices/           # Quản lý và hiển thị thông báo
-├─ templates/            # Layout dùng chung (base.html, includes/)
-├─ static/               # CSS, JS, hình ảnh dùng chung
+│  ├─ core/              # Dùng chung: TimeStampedModel, PageTitleMixin, context_processors
+│  ├─ accounts/          # Đăng nhập, đăng xuất
+│  ├─ notices/           # Module hoá: models/, views/, services.py, validators.py
+│  └─ dashboard/         # Thống kê tổng quan (yêu cầu đăng nhập)
+├─ templates/            # base.html, includes/ (css, navbar, footer, scripts)
+├─ static/               # css/, js/, img/
+├─ media/                # Ảnh bìa upload (không commit)
 ├─ requirements/         # base.txt, dev.txt, prod.txt
 ├─ .env.example          # Mẫu biến môi trường
-├─ DEBUG_LOG.md          # Nhật ký gỡ lỗi (Lab 7)
+├─ DEBUG_LOG.md          # Nhật ký gỡ lỗi
 └─ manage.py
 ```
 
-## Yêu cầu hệ thống
+## Sơ đồ phụ thuộc giữa các App (một chiều)
 
-- Python 3.12+
-- PostgreSQL 15+ (đang chạy ở cổng `5432`)
+```text
+dashboard  ──▶  notices  ──▶  core
+    │                          ▲
+    └──────▶   accounts  ──────┘
+```
 
-## Hướng dẫn cài đặt và chạy (Development)
+- `core`: tầng nền dùng chung, không import từ app khác.
+- `notices`, `accounts`: chỉ phụ thuộc vào `core`.
+- `dashboard`: tổng hợp dữ liệu từ `notices` (`services.py`), `accounts`, và `core`.
+
+## Hướng dẫn cài đặt và chạy
 
 1. **Tạo và kích hoạt môi trường ảo**:
    ```powershell
@@ -40,37 +50,23 @@ itc_smartapp/
    pip install -r requirements/dev.txt
    ```
 
-3. **Tạo database & user trên PostgreSQL** (bằng `psql` hoặc pgAdmin 4):
-   ```sql
-   CREATE DATABASE itc_smartapp;
-   CREATE USER itc_user WITH PASSWORD 'doi_mat_khau';
-   ALTER DATABASE itc_smartapp OWNER TO itc_user;
-   GRANT ALL PRIVILEGES ON DATABASE itc_smartapp TO itc_user;
-   ```
-
-4. **Cấu hình biến môi trường `.env`**:
+3. **Cấu hình `.env` & PostgreSQL**:
    ```powershell
    Copy-Item .env.example .env
    ```
-   Cập nhật `SECRET_KEY` và thông số kết nối `DB_*` trong `.env`.
+   Tạo database `itc_smartapp`, user `itc_user` trong PostgreSQL và cập nhật `.env`.
 
-5. **Migrate, tạo tài khoản admin và chạy server**:
+4. **Migrate, tạo superuser và chạy server**:
    ```powershell
    python manage.py migrate
    python manage.py createsuperuser
    python manage.py runserver
    ```
 
-6. **Kiểm tra & chạy test**:
+5. **Kiểm tra, chạy test và gom static (Production)**:
    ```powershell
    python manage.py check
-   python manage.py test
+   python manage.py test --settings=config.settings.test
+   python manage.py check --deploy --settings=config.settings.prod
+   python manage.py collectstatic --noinput --settings=config.settings.prod
    ```
-
-## Các đường dẫn chính
-
-- Trang chủ: `http://127.0.0.1:8000/`
-- Danh sách thông báo: `http://127.0.0.1:8000/notices/`
-- Chi tiết thông báo: `http://127.0.0.1:8000/notices/<id>/`
-- Trang quản trị: `http://127.0.0.1:8000/admin/`
-

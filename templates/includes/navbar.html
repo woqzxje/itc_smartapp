@@ -1,6 +1,10 @@
+{% load static %}
 <nav class="navbar navbar-expand-lg navbar-dark bg-primary shadow-sm">
     <div class="container">
-        <a class="navbar-brand fw-bold" href="{% url 'core:home' %}">ITC SmartApp</a>
+        <a class="navbar-brand fw-bold d-flex align-items-center gap-2" href="{% url 'core:home' %}">
+            <img src="{% static 'img/logo.png' %}" alt="{{ SITE_NAME }}" width="28" height="28" class="rounded">
+            <span>{{ SITE_NAME }}</span>
+        </a>
         <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#mainNav" aria-controls="mainNav" aria-expanded="false" aria-label="Toggle navigation">
             <span class="navbar-toggler-icon"></span>
         </button>
@@ -12,9 +16,21 @@
                 <li class="nav-item">
                     <a class="nav-link {% if request.resolver_match.namespace == 'notices' %}active fw-semibold{% endif %}" href="{% url 'notices:list' %}">Thông báo</a>
                 </li>
+                <li class="nav-item">
+                    <a class="nav-link {% if request.resolver_match.namespace == 'dashboard' %}active fw-semibold{% endif %}" href="{% url 'dashboard:index' %}">Dashboard</a>
+                </li>
             </ul>
-            <a class="btn btn-outline-light btn-sm" href="/admin/">Quản trị</a>
+            <div class="d-flex align-items-center gap-2">
+                {% if user.is_authenticated %}
+                    <span class="text-white-50 small d-none d-lg-inline">Xin chào, {{ user.username }}</span>
+                    <form method="post" action="{% url 'accounts:logout' %}" class="d-inline">
+                        {% csrf_token %}
+                        <button type="submit" class="btn btn-outline-light btn-sm">Đăng xuất</button>
+                    </form>
+                {% else %}
+                    <a class="btn btn-light btn-sm fw-semibold" href="{% url 'accounts:login' %}">Đăng nhập</a>
+                {% endif %}
+            </div>
         </div>
     </div>
 </nav>
-

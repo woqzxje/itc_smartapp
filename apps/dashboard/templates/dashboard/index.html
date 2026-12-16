@@ -1,20 +1,72 @@
 {% extends "base.html" %}
+{% load static %}
 
 {% block title %}Dashboard - {{ SITE_NAME }}{% endblock %}
 
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'dashboard/dashboard.css' %}">
+{% endblock %}
+
 {% block content %}
-<h1 class="h3 fw-bold mb-4">Bảng điều khiển</h1>
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h1 class="h3 fw-bold mb-0">Bảng điều khiển</h1>
+    <a href="{% url 'notices:list' %}" class="btn btn-outline-primary btn-sm">Xem tất cả thông báo</a>
+</div>
+
+<div class="row g-3 mb-4">
+    <div class="col-12 col-md-4">
+        <div class="card shadow-sm border-0 stat-card">
+            <div class="card-body">
+                <div class="text-muted small">Thông báo công khai</div>
+                <div class="stat-value text-primary">{{ total_notices }}</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-12 col-md-4">
+        <div class="card shadow-sm border-0 stat-card">
+            <div class="card-body">
+                <div class="text-muted small">Người dùng</div>
+                <div class="stat-value text-success">{{ total_users }}</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-12 col-md-4">
+        <div class="card shadow-sm border-0 stat-card">
+            <div class="card-body">
+                <div class="text-muted small">Thông báo hôm nay</div>
+                <div class="stat-value text-info">{{ today_notices }}</div>
+            </div>
+        </div>
+    </div>
+</div>
+
 <div class="card shadow-sm border-0">
     <div class="card-header bg-white fw-semibold">5 thông báo mới nhất</div>
-    <ul class="list-group list-group-flush">
-        {% for n in notices %}
-            <li class="list-group-item d-flex justify-content-between align-items-center">
-                <a href="{% url 'notices:detail' n.pk %}" class="text-decoration-none">{{ n.title }}</a>
-                <span class="text-muted small">{{ n.created_at|date:"d/m/Y" }}</span>
-            </li>
-        {% empty %}
-            <li class="list-group-item text-muted">Chưa có thông báo nào.</li>
-        {% endfor %}
-    </ul>
+    <div class="table-responsive">
+        <table class="table table-striped table-hover align-middle mb-0">
+            <thead>
+                <tr>
+                    <th>Tiêu đề</th>
+                    <th class="text-nowrap">Ngày đăng</th>
+                    <th class="text-end">Thao tác</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for n in notices %}
+                    <tr>
+                        <td>{{ n.title }}</td>
+                        <td class="text-muted small text-nowrap">{{ n.created_at|date:"d/m/Y" }}</td>
+                        <td class="text-end">
+                            <a href="{% url 'notices:detail' n.pk %}" class="btn btn-sm btn-outline-primary">Xem</a>
+                        </td>
+                    </tr>
+                {% empty %}
+                    <tr>
+                        <td colspan="3" class="text-center text-muted py-3">Chưa có thông báo nào.</td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
 </div>
 {% endblock %}
