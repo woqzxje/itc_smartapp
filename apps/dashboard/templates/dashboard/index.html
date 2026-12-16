@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard - {{ SITE_NAME }}{% endblock %}
+
+{% block content %}
+<h1 class="h3 fw-bold mb-4">Bảng điều khiển</h1>
+<div class="card shadow-sm border-0">
+    <div class="card-header bg-white fw-semibold">5 thông báo mới nhất</div>
+    <ul class="list-group list-group-flush">
+        {% for n in notices %}
+            <li class="list-group-item d-flex justify-content-between align-items-center">
+                <a href="{% url 'notices:detail' n.pk %}" class="text-decoration-none">{{ n.title }}</a>
+                <span class="text-muted small">{{ n.created_at|date:"d/m/Y" }}</span>
+            </li>
+        {% empty %}
+            <li class="list-group-item text-muted">Chưa có thông báo nào.</li>
+        {% endfor %}
+    </ul>
+</div>
+{% endblock %}
