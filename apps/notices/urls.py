@@ -3,7 +3,6 @@ from . import views
 
 app_name = "notices"
 urlpatterns = [
-    path("", views.notice_list, name="list"),
+    path("", views.NoticeListView.as_view(), name="list"),
     path("<int:pk>/", views.notice_detail, name="detail"),
 ]
-

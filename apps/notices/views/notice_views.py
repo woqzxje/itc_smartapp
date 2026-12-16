@@ -1,15 +1,18 @@
-import logging
 from django.shortcuts import get_object_or_404, render
+from django.views.generic import ListView
+from apps.core.mixins import PageTitleMixin
 from ..models import Notice
 from ..services import get_public_notices
 
-logger = logging.getLogger(__name__)
 
+class NoticeListView(PageTitleMixin, ListView):
+    model = Notice
+    template_name = "notices/notice_list.html"
+    context_object_name = "notices"
+    page_title = "Danh sách thông báo"
 
-def notice_list(request):
-    notices = get_public_notices()
-    logger.info("Đang tải %s thông báo công khai", notices.count())
-    return render(request, "notices/notice_list.html", {"notices": notices})
+    def get_queryset(self):
+        return get_public_notices()
 
 
 def notice_detail(request, pk):

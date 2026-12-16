@@ -1,11 +1,11 @@
 from django.db import models
+from apps.core.models import TimeStampedModel
 
 
-class Notice(models.Model):
+class Notice(TimeStampedModel):
     title = models.CharField("Tiêu đề", max_length=200)
     content = models.TextField("Nội dung")
     is_published = models.BooleanField("Công khai", default=True)
-    created_at = models.DateTimeField("Ngày tạo", auto_now_add=True)
 
     class Meta:
         ordering = ["-created_at"]

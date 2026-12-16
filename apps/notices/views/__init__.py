@@ -1,3 +1,3 @@
-from .notice_views import notice_detail, notice_list
+from .notice_views import NoticeListView, notice_detail
 
-__all__ = ["notice_list", "notice_detail"]
+__all__ = ["NoticeListView", "notice_detail"]
