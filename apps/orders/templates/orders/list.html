@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block title %}Đơn hàng · {{ SITE_NAME }}{% endblock %}
+{% block content %}
+<h1 class="h3 fw-bold mb-4">Đơn hàng</h1>
+{% for order in page %}
+<article class="card shadow-sm border-0 mb-3">
+    <header class="card-header d-flex flex-wrap justify-content-between">
+        <strong>{{ order }} · {{ order.user }}</strong>
+        <span>{{ order.created_at|date:"d/m/Y" }} · {{ order.get_status_display }}</span>
+    </header>
+    <div class="card-body">
+    {% for item in order.items.all %}
+        <div class="d-flex justify-content-between gap-2"><span>{{ item }}</span><span>{{ item.subtotal|floatformat:"0g" }} ₫</span></div>
+    {% endfor %}
+    <hr>
+    <div class="text-end">{% if order.discount_percent %}Giảm {{ order.discount_percent }}% · {% endif %}<strong>{{ order.payable|floatformat:"0g" }} ₫</strong></div>
+    </div>
+</article>
+{% empty %}<p>Chưa có đơn hàng.</p>{% endfor %}
+{% include "includes/pagination.html" %}
+{% endblock %}

@@ -1,8 +1,8 @@
 # ITC SmartApp
 
-Cổng thông tin Khoa Công nghệ Thông tin — Dự án thực hành môn **MĐ501912 · Django Nâng Cao** (Bài 1 & Bài 2).
+Cổng thông tin Khoa Công nghệ Thông tin — Dự án thực hành môn **MĐ501912 · Django Nâng Cao** (Bài 1, Bài 2 và Bài 3).
 
-## Cấu trúc dự án
+## Cấu trúc dự án sau Bài 2
 
 ```text
 itc_smartapp/
@@ -112,3 +112,48 @@ Cả hai giữ URL /notices/ và chỉ trả thông báo công khai. Trang chi t
 - [Nhật ký gỡ lỗi](DEBUG_LOG.md) ghi sáu tình huống. Việc trao đổi bài giữa hai sinh viên cần được xác nhận riêng.
 
 Để minh họa trên máy mới, tạo 3 thông báo công khai trong /admin/ và chọn ảnh ở docs/samples/ theo thứ tự lịch thi, đăng ký học phần và hội thảo AI. Thêm một bản nháp để kiểm tra quyền xem. Tệp tải lên được lưu riêng trong media/. Các giá trị SMTP mẫu cần thay bằng cấu hình thực tế trước khi gửi thư.
+## Bài 3 · Django ORM nâng cao
+
+Nhánh `bai3` bổ sung catalog và orders, mở rộng accounts với Profile. Dùng Python 3.12 và PostgreSQL. Sau khi cấu hình như phần cài đặt, chạy trong môi trường ảo tại thư mục chứa manage.py.
+
+```powershell
+python -m pip install -r requirements/dev.txt
+python manage.py migrate
+python manage.py seed_shop
+python manage.py test --settings=config.settings.test
+python manage.py runserver
+```
+
+- [Sơ đồ ERD và năm câu hỏi](docs/erd.md) mô tả quan hệ, bảng trung gian và mã giảm giá.
+- [Danh sách sản phẩm](docs/evidence/products.png) ở /products/ lọc theo từ khóa, danh mục và khoảng giá, 8 sản phẩm mỗi trang. Nhấn tên để xem chi tiết.
+- [Đơn hàng](docs/evidence/orders.png) ở /orders/ yêu cầu đăng nhập. Nhân viên xem mọi đơn, khách chỉ thấy đơn của mình. Hai ảnh Bài 3 chụp HTML do view kết xuất bằng RequestFactory với dữ liệu mẫu, dùng vai trò nhân viên mô phỏng cho trang đơn hàng.
+- [Kết quả đo và năm câu SQL](docs/perf.md) do [script đo](docs/measure.py) tạo. Mỗi báo cáo trong [reports.py](apps/orders/reports.py) chạy một truy vấn. Top khách và doanh thu danh mục, tháng tính tổng trước giảm của đơn đã thanh toán. discounted_revenue trả tổng trước và sau giảm. Đơn gần nhất tính mọi trạng thái.
+- [Dịch vụ đặt hàng](apps/orders/services.py) nhận giỏ hàng dạng từ điển khóa chính sản phẩm và số lượng nguyên dương. Hàm khóa từng sản phẩm theo thứ tự, trừ tồn bằng F và hoàn tác toàn đơn nếu lỗi. Khi đặt hàng hãy dùng service để đảm bảo tồn kho. Chỉnh trực tiếp dòng hàng trong admin không tự điều chỉnh kho.
+
+### Dữ liệu và kiểm tra lại
+
+| Chế độ seed_shop | Danh mục | Thẻ | Sản phẩm | Khách kèm Profile | Đơn | Đánh giá |
+|---|---:|---:|---:|---:|---:|---:|
+| --small (Lab 7) | 5 | 10 | 200 | 20 | 100 | 0 |
+| Mặc định (Lab 9) | 10 | 10 | 500 | 30 | 300 | 600 |
+
+Faker dùng seed 501912. Mỗi sản phẩm có 1–3 thẻ, mỗi đơn có 1–4 dòng. Tài khoản mẫu không có mật khẩu sử dụng được. Dùng tài khoản quản trị của bạn để xem toàn bộ đơn. Bộ mẫu là lịch sử giả lập, tồn kho là số dư tại thời điểm khởi tạo.
+
+Chạy lại lệnh cùng quy mô sẽ giữ dữ liệu. Chỉ trên cơ sở dữ liệu thực hành, dùng `python manage.py seed_shop --clear` để xóa và tạo lại bộ mẫu, thêm `--small` nếu cần chuyển về quy mô Lab 7. Không dùng tên dành riêng itc-demo-, thẻ ITC · và mã ITC-DEMO-10 cho dữ liệu thật. Lệnh từ chối xóa nếu số lượng không khớp hoặc phát hiện liên kết ngoài bộ mẫu.
+
+Đã kiểm tra migration từ đầu trên SQLite tạm, bao gồm hai sản phẩm trùng tên chưa có slug. Migration điền a và a-2 trước khi áp dụng unique. PostgreSQL dùng migration tăng dần để giữ dữ liệu Bài 1–2. Thử tạo đơn ba sản phẩm trong shell trên dữ liệu tạm, kiểm tra cả quan hệ xuôi, ngược và tổng tiền. Hai lần tạo lại bộ lớn đều có 739 dòng đơn và cùng doanh thu.
+
+Ví dụ đọc dữ liệu trong `python manage.py shell`:
+
+```python
+from apps.catalog.models import Category, Product
+from apps.orders.models import Order
+from apps.orders import reports
+
+category = Category.objects.first()
+print(category.products.count(), Product.objects.filter(category__name=category.name).count())
+print(Product.objects.active().in_stock().with_category().first().category)
+order = Order.objects.with_total().first()
+print(order.products.all(), order.total, order.payable)
+print(reports.discounted_revenue())
+```

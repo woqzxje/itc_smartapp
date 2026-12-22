@@ -19,6 +19,10 @@
                 <li class="nav-item">
                     <a class="nav-link {% if request.resolver_match.namespace == 'dashboard' %}active fw-semibold{% endif %}" href="{% url 'dashboard:index' %}">Dashboard</a>
                 </li>
+                <li class="nav-item"><a class="nav-link" href="{% url 'catalog:list' %}">Sản phẩm</a></li>
+                {% if user.is_authenticated %}
+                <li class="nav-item"><a class="nav-link" href="{% url 'orders:list' %}">Đơn hàng</a></li>
+                {% endif %}
             </ul>
             <div class="d-flex align-items-center gap-2">
                 {% if user.is_authenticated %}
